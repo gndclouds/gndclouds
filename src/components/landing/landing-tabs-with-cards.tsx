@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useDeferredValue, useMemo, useState } from "react";
-import { LayoutGrid, List, Search, X } from "lucide-react";
+import { LayoutGrid, List, Rows3, Search, Share2, X } from "lucide-react";
 import type { Journal } from "@/queries/journals";
 import type { Post as LogPost } from "@/queries/logs";
 import type { Post as ProjectPost } from "@/queries/projects";
@@ -9,6 +9,7 @@ import type { TabItemType } from "@/components/landing/hover-preview-card";
 import type { TabItem } from "@/components/landing/hover-preview-card";
 import LandingItemCard from "@/components/landing/landing-item-card";
 import LandingCardMasonryGrid from "@/components/landing/landing-card-masonry-grid";
+import LandingGraphView from "@/components/landing/landing-graph-view";
 import { itemMatchesLibraryFilters } from "@/components/landing/design-skill-filters";
 import {
   FEED_TYPE_DEFAULT_ENABLED,
@@ -26,11 +27,14 @@ import {
   normalizeLibraryTagPath,
 } from "@/lib/library-tag-paths";
 
-type FeedViewMode = "grid" | "list";
+type FeedViewMode = "grid" | "list" | "index" | "graph";
 
 const VIEW_TOGGLE_OPTIONS = [
   { id: "grid" as const, label: "Grid", Icon: LayoutGrid },
   { id: "list" as const, label: "List", Icon: List },
+  // GND-019 / GND-020
+  { id: "index" as const, label: "Index", Icon: Rows3 },
+  { id: "graph" as const, label: "Graph", Icon: Share2 },
 ];
 
 interface JournalWithDescription extends Journal {
@@ -303,6 +307,23 @@ export default function LandingTabsWithCards({
             <p className="text-gray-500 dark:text-gray-400 text-sm py-8">
               {emptyMessage}
             </p>
+          ) : viewMode === "index" ? (
+            /* GND-019 — dense catalogue. Numbering is positional over the
+               filtered, sorted set, so it renumbers as content changes. */
+            <ol className="flex flex-col gap-y-0.5 py-1">
+              {items.map(({ item, type }, i) => (
+                <li key={`${type}-${item.slug}`} className="min-w-0">
+                  <LandingItemCard
+                    item={item}
+                    type={type}
+                    layout="index"
+                    position={items.length - i}
+                  />
+                </li>
+              ))}
+            </ol>
+          ) : viewMode === "graph" ? (
+            <LandingGraphView items={items} />
           ) : viewMode === "list" ? (
             <ul className="flex flex-col gap-y-2">
               {items.map(({ item, type }) => (

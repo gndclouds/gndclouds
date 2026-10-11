@@ -2,16 +2,19 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowLeft, BookOpen, Box, Library, ScrollText } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import { CONTENT_TYPES, type ContentTypeKey } from "@/lib/content-types";
+import ContentTypeMark from "@/components/content-type-mark";
 
-const KIND_CONFIG = {
-  projects: { badge: "Project", Icon: Box, color: "#0068e2" },
-  journals: { badge: "Journal", Icon: BookOpen, color: "#fadc4b" },
-  logs: { badge: "Log", Icon: ScrollText, color: "#04b53b" },
-  library: { badge: "Library", Icon: Library, color: "#b45e06" },
-} as const;
+/** Plural route name -> the shared content type (GND-021). */
+const KIND_TO_TYPE = {
+  projects: "project",
+  journals: "journal",
+  logs: "log",
+  library: "library",
+} as const satisfies Record<string, ContentTypeKey>;
 
-export type LandingListingSidebarKind = keyof typeof KIND_CONFIG;
+export type LandingListingSidebarKind = keyof typeof KIND_TO_TYPE;
 
 const SECTION_NAV = [
   { label: "Journals", href: "/journals", umami: "listing-nav-journals" },
@@ -47,7 +50,8 @@ export default function LandingListingSidebarContent({
   metaLine,
   children,
 }: LandingListingSidebarContentProps) {
-  const config = KIND_CONFIG[kind];
+  const type = KIND_TO_TYPE[kind];
+  const config = CONTENT_TYPES[type];
 
   return (
     <>
@@ -66,13 +70,9 @@ export default function LandingListingSidebarContent({
             className="inline-flex size-6 items-center justify-center rounded-full"
             style={{ backgroundColor: `${config.color}24` }}
           >
-            <config.Icon
-              size={14}
-              style={{ color: config.color }}
-              aria-hidden
-            />
+            <ContentTypeMark type={type} size={10} tinted />
           </span>
-          {config.badge}
+          {config.label}
         </span>
       </div>
 

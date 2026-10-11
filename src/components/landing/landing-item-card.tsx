@@ -1,14 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import {
-  ArrowBigRight,
-  BookOpen,
-  Box,
-  ChevronRight,
-  ScrollText,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowBigRight, ChevronRight } from "lucide-react";
 import ProjectCardMedia from "@/components/project-card-media";
 import {
   formatCardHeading,
@@ -17,6 +10,8 @@ import {
   stripObsidianWikiLinksForPreview,
 } from "@/lib/markdown-to-card-plain-text";
 import LibraryTagsGrouped from "@/components/landing/library-tags-grouped";
+import ContentTypeMark from "@/components/content-type-mark";
+import { CONTENT_TYPES } from "@/lib/content-types";
 import {
   getJournalListingRawTagPaths,
   getProjectCardRawTagPaths,
@@ -32,12 +27,7 @@ import type { TabItem } from "@/components/landing/hover-preview-card";
 const LANDING_IMAGE_CARD_LINK =
   "group box-border flex min-h-0 flex-col overflow-hidden rounded-2xl border border-primary-black/[0.08] bg-primary-white dark:border-white/[0.08] dark:bg-zinc-900";
 
-/** Mono type tags: project, journal, log — right corner uses date, not type prefix. */
-const TYPE_CONFIG: Record<TabItemType, { shortLabel: string }> = {
-  project: { shortLabel: "PRJCT" },
-  journal: { shortLabel: "JRNL" },
-  log: { shortLabel: "LOG" },
-};
+/** GND-021: shortLabel, icon, shape and colour all come from `@/lib/content-types`. */
 
 /** Natural image aspect ratio in card media; cap height so very tall assets do not dominate the feed. */
 const LANDING_CARD_IMAGE_MEDIA_CLASSES =
@@ -71,34 +61,29 @@ const IMAGE_CORNER_MONO =
 const CARD_TAGS_CLASS =
   "mt-2 flex flex-wrap items-start gap-x-4 gap-y-2 text-gray-600 dark:text-gray-400";
 
-/** List row: type icon only (neutral; no tinted pill). */
-const LIST_TYPE_ICON: Record<TabItemType, { Icon: LucideIcon }> = {
-  journal: { Icon: BookOpen },
-  project: { Icon: Box },
-  log: { Icon: ScrollText },
-};
+
 
 const LIST_ROW_LINK_CLASS =
   "group flex w-full items-center justify-between gap-2 rounded-lg px-3 py-1.5 min-h-9 text-primary-black transition-[background-color,opacity] hover:bg-gray-100 dark:text-textDark dark:hover:bg-white/[0.06]";
 
+/** GND-021: the shape, not an icon — one vocabulary across card, list and index. */
 function ListTypeIconOnly({ type }: { type: TabItemType }) {
-  const { Icon } = LIST_TYPE_ICON[type];
   return (
-    <span
-      className="inline-flex size-7 shrink-0 items-center justify-center text-primary-black/55 dark:text-textDark/55"
-      aria-hidden
-    >
-      <Icon size={14} strokeWidth={2} />
+    <span className="inline-flex size-7 shrink-0 items-center justify-center text-primary-black/55 dark:text-textDark/55">
+      <ContentTypeMark type={type} size={9} />
     </span>
   );
 }
 
 /** Upper-left on image: kind tag (PRJCT / JRNL / LOG). */
 function ImageCornerKindLabel({ type }: { type: TabItemType }) {
-  const config = TYPE_CONFIG[type];
   return (
-    <span className={`${IMAGE_CORNER_MONO} left-2.5`} aria-hidden>
-      {config.shortLabel}
+    <span
+      className={`${IMAGE_CORNER_MONO} left-2.5 inline-flex items-center gap-1`}
+      aria-hidden
+    >
+      <ContentTypeMark type={type} size={7} />
+      {CONTENT_TYPES[type].shortLabel}
     </span>
   );
 }
@@ -209,11 +194,67 @@ function getSharedCardHoverGifUrl(item: TabItem): string | null {
   return typeof raw === "string" && raw.trim() ? raw.trim() : null;
 }
 
+/**
+ * GND-019 — one catalogue row: number · shape · org · title · year.
+ *
+ * Numbering is positional (passed in by the caller from the sorted set) rather
+ * than stored, so it renumbers as content is added and nothing has to be
+ * maintained by hand in front matter.
+ */
+function LandingItemIndexRow({
+  item,
+  type,
+  href,
+  position,
+}: {
+  item: TabItem;
+  type: TabItemType;
+  href: string;
+  position: number;
+}) {
+  const companies =
+    "companies" in item && Array.isArray(item.companies) ? item.companies : [];
+  const org = companies[0] ?? "";
+  const year = (() => {
+    const raw =
+      (item.metadata as Record<string, unknown> | undefined)?.created ??
+      item.publishedAt;
+    if (typeof raw !== "string") return "";
+    const d = new Date(raw);
+    return Number.isNaN(d.getTime()) ? "" : String(d.getFullYear());
+  })();
+
+  return (
+    <Link
+      href={href}
+      className="group grid min-h-8 w-full grid-cols-[2.5rem_1.25rem_1fr_2.75rem] items-baseline gap-x-2 rounded-md px-2 py-1 text-primary-black transition-colors hover:bg-gray-100 dark:text-textDark dark:hover:bg-white/[0.06] sm:grid-cols-[2.75rem_1.25rem_minmax(0,9rem)_1fr_3rem] sm:gap-x-3"
+    >
+      <span className="font-mono text-[10px] tabular-nums text-primary-black/35 dark:text-textDark/40">
+        {String(position).padStart(3, "0")}
+      </span>
+      <span className="flex items-center self-center text-primary-black/55 dark:text-textDark/55">
+        <ContentTypeMark type={type} size={8} />
+      </span>
+      <span className="hidden min-w-0 truncate font-mono text-[10px] uppercase tracking-[0.08em] text-primary-black/45 dark:text-textDark/45 sm:block">
+        {org || "—"}
+      </span>
+      <span className="min-w-0 truncate text-sm">
+        {formatCardHeading(item.title)}
+      </span>
+      <span className="text-right font-mono text-[10px] tabular-nums text-primary-black/35 dark:text-textDark/40">
+        {year}
+      </span>
+    </Link>
+  );
+}
+
 interface LandingItemCardProps {
   item: TabItem;
   type: TabItemType;
   /** Default card grid tiles; list is a compact horizontal row. */
-  layout?: "grid" | "list";
+  layout?: "grid" | "list" | "index";
+  /** GND-019: 1-based position in the sorted set; index layout only. */
+  position?: number;
   /** Feed only: clicking a tag filters the library by normalized tag path. */
   onLibraryTagPathSelect?: (normalizedFullPath: string) => void;
 }
@@ -544,9 +585,21 @@ export default function LandingItemCard({
   item,
   type,
   layout = "grid",
+  position = 0,
   onLibraryTagPathSelect,
 }: LandingItemCardProps) {
   const href = getHref(type, item.slug);
+
+  if (layout === "index") {
+    return (
+      <LandingItemIndexRow
+        item={item}
+        type={type}
+        href={href}
+        position={position}
+      />
+    );
+  }
 
   if (layout === "list") {
     return <LandingItemListRow item={item} type={type} href={href} />;
