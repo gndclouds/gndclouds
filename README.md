@@ -1,19 +1,70 @@
-# gndclouds
+## Hello, I'm Will
 
-## Deployment (Vercel)
+Welcome to my corner of the internet — [gndclouds.earth](https://gndclouds.earth).
 
-For images to load in production and preview:
+**My focus** for the next decade is contributing to work that makes critical
+elements of natural systems visible. I refer to this as *making the
+unseen-seen*: changing how we see ourselves as part of nature rather than
+adjacent to it.
 
-1. **GITHUB_ACCESS_TOKEN** – Required for journal/project images (asset-proxy fetches from the private `db` repo). Set for both **Production** and **Preview** in Vercel project settings.
+These days I do this to grow my understanding of biology and the built
+environment through my personal practice at
+[Interstitial](https://interstitial.systems).
 
-2. **GIT_USERNAME** + **GIT_ACCESS_TOKEN** – Optional but recommended for the build. Used by `vercel-install.sh` to clone the `db` repo. If missing and the repo is private, `move-assets` will copy 0 files; images will still load via the asset-proxy if `GITHUB_ACCESS_TOKEN` is set.
+**Previously** I've worked at the intersection of design and development with
+[Archetype AI](https://www.archetypeai.io/),
+[Decision Labs](https://decision-labs.com/),
+[Dust](https://dust.systems),
+[FieldKit](https://www.fieldkit.org/),
+[Intel Labs](https://www.intel.com),
+[IDEO](https://www.ideo.com/),
+[CoLab](https://ideocolab.com/),
+[Protocol Labs](https://protocol.ai/),
+[Dark Matter Labs](https://darkmatterlabs.org/),
+[Xerox PARC](https://en.wikipedia.org/wiki/PARC_(company)),
+Fjord,
+[Ezra](https://ezra.fi),
+[Maker Media](https://makezine.com/), and
+[IFTTT](https://ifttt.com/).
+Across this work I specialized in translating emerging technologies into working
+prototypes — simplifying complexity to focus on core function. Along the way
+I've managed teams, led products from prototype to v0, and shipped work that
+brought new technologies to market.
 
-3. **Regenerate feed** – After deploying, run `npm run generate-feed` (or `npm run update-feed`; both use the same pipeline) and commit `public/data/feed.json` so Bluesky post images appear in the feed.
+Alongside this, I cofounded [Tiny Factories](https://tinyfactories.space/), a
+tribe of makers supporting each other to establish creative footing, where I
+deepened my practice through personal projects and climate-focused tinkering.
 
-## Front Matter Requirements
+**My academic journey** began at
+[California College of the Arts](https://cca.edu/), where I studied
+[Interaction Design](https://www.cca.edu/design/ixd/). Around that time I
+participated in John Bielenberg's experimental education program focused on
+[thinking wrong](https://www.youtube.com/watch?v=PZJoJ-b2MIY), which shaped how
+I approach applying my capabilities to the world.
 
-Logs: title (required), categories, tags, type, publishedAt, published; optional `heroImage` / `heroImagePoster` / first image in body for cards (same rules as projects, but wikilinks resolve like journal/log `MarkdownContent` — `assets/…` only, no `projects/` prefix)
-Projects: title (required), categories, publishedAt, url, heroImage (path/URL to card image), heroImagePoster (optional static image when heroImage is a GIF — otherwise first non-GIF image in the body is used as the poster)
-Journals: title (required), categories, tags, type, publishedAt, published
+### What I'm building
 
-**Project card images:** `heroImage` is used when set (valid image path/URL). If omitted, the first image in the markdown body is used (`![[…]]` or `![]()`). Animated GIFs show a poster until hover; set `heroImagePoster` to pick the still explicitly.
+| | |
+|---|---|
+| [gndclouds.earth](https://gndclouds.earth) | A public archive — journals, projects, and logs, written in Obsidian |
+| [Komorebi Tea Collective](https://github.com/gndclouds/komorebi-tea-collective) | A tea community: journal what you drink, learn where it comes from |
+| [Interstitial](https://interstitial.systems) | My practice — environmental and sensor data as a public utility |
+
+### Elsewhere
+
+[Are.na](https://www.are.na/gndclouds) ·
+[Bluesky](https://bsky.app/profile/gndclouds.earth) ·
+[GitHub](https://github.com/gndclouds)
+
+**If you want to connect**, let's grab
+[tea](https://www.corner.inc/list/f98ae632-b6c6-41cb-b34f-5aab2d4cd15d) or go
+for a [run](https://www.alltrails.com/lists/running-with-friends-d9fc0cd?sh=rknycs).
+
+<!--
+This file is the GitHub profile README: it renders on github.com/gndclouds
+because the repo name matches the username. It must stay in a PUBLIC repo named
+`gndclouds/gndclouds` to render at all.
+
+Website source lives in the private repo gndclouds/web.
+Operational notes that used to live here: docs/DEPLOYMENT.md
+-->
