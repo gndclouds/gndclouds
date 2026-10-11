@@ -1,0 +1,82 @@
+{
+  "generatedAt": "2026-10-04T09:12:00.000Z",
+  "source": "example",
+  "items": [
+    {
+      "id": "seeing-like-a-state",
+      "title": "Seeing Like a State",
+      "author": "James C. Scott",
+      "url": "https://yalebooks.yale.edu/book/9780300246759/seeing-like-a-state/",
+      "type": "book",
+      "coverImage": null,
+      "status": "finished",
+      "progress": 1,
+      "note": "The legibility argument that sits underneath most of how I think about instrumenting natural systems.",
+      "tags": ["topic/legibility", "topic/infrastructure"],
+      "addedAt": "2026-01-14",
+      "finishedAt": "2026-03-02",
+      "recommended": true
+    },
+    {
+      "id": "the-mushroom-at-the-end-of-the-world",
+      "title": "The Mushroom at the End of the World",
+      "author": "Anna Lowenhaupt Tsing",
+      "url": "https://press.princeton.edu/books/paperback/9780691178325/the-mushroom-at-the-end-of-the-world",
+      "type": "book",
+      "status": "reading",
+      "progress": 0.38,
+      "note": "Supply chains as ecology. Slow going, worth it.",
+      "tags": ["topic/ecology"],
+      "addedAt": "2026-08-21",
+      "recommended": false
+    },
+    {
+      "id": "attention-is-all-you-need",
+      "title": "Attention Is All You Need",
+      "author": "Vaswani et al.",
+      "url": "https://arxiv.org/abs/1706.03762",
+      "type": "paper",
+      "status": "finished",
+      "note": "Re-read it every year or so and get something different out of it.",
+      "tags": ["topic/machine-learning"],
+      "addedAt": "2025-11-02",
+      "finishedAt": "2025-11-03",
+      "recommended": true
+    },
+    {
+      "id": "a-city-is-not-a-tree",
+      "title": "A City Is Not a Tree",
+      "author": "Christopher Alexander",
+      "url": "https://www.patternlanguage.com/archive/cityisnotatree.html",
+      "type": "article",
+      "status": "finished",
+      "tags": ["topic/cities", "skill/systems-thinking"],
+      "addedAt": "2026-02-09",
+      "finishedAt": "2026-02-09",
+      "recommended": true
+    },
+    {
+      "id": "the-art-of-code",
+      "title": "The Art of Code",
+      "author": "Dylan Beattie",
+      "url": "https://www.youtube.com/watch?v=6avJHaC3C2U",
+      "type": "video",
+      "status": "finished",
+      "note": "A good reminder that the craft is allowed to be fun.",
+      "tags": ["topic/programming"],
+      "addedAt": "2026-05-30",
+      "finishedAt": "2026-05-30",
+      "recommended": false
+    },
+    {
+      "id": "designing-data-intensive-applications",
+      "title": "Designing Data-Intensive Applications",
+      "author": "Martin Kleppmann",
+      "url": "https://dataintensive.net/",
+      "type": "book",
+      "status": "queued",
+      "tags": ["skill/backend"],
+      "addedAt": "2026-09-18"
+    }
+  ]
+}
