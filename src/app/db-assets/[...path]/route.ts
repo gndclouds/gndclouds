@@ -285,7 +285,7 @@ export async function GET(
           );
         }
         
-        return new NextResponse(placeholder, {
+        return new NextResponse(new Uint8Array(placeholder), {
           status: 200, // Return 200 with placeholder to prevent broken images
           headers: {
             "Content-Type": contentType,
