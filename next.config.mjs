@@ -1,9 +1,8 @@
 import "dotenv/config";
-import createMDX from "@next/mdx";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
+  pageExtensions: ["js", "jsx", "ts", "tsx"],
   images: {
     dangerouslyAllowSVG: true,
     unoptimized: true, // Disable image optimization for static export
@@ -85,6 +84,4 @@ const nextConfig = {
   },
 };
 
-const withMDX = createMDX();
-
-export default withMDX(nextConfig);
+export default nextConfig;

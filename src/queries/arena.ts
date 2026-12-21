@@ -99,7 +99,34 @@ export async function getArenaUserActivity(username: string): Promise<any[]> {
   return [];
 }
 
-import axios from "axios";
+class ArenaHttpError extends Error {
+  constructor(
+    public status: number,
+    public body: string
+  ) {
+    super(`Are.na request failed with status ${status}`);
+  }
+}
+
+/** GET an Are.na v2 API path with the bearer token; throws ArenaHttpError on non-2xx. */
+async function arenaGet<T = any>(
+  path: string,
+  token: string,
+  { timeoutMs, signal }: { timeoutMs?: number; signal?: AbortSignal } = {}
+): Promise<T> {
+  const signals = [
+    signal,
+    timeoutMs ? AbortSignal.timeout(timeoutMs) : undefined,
+  ].filter((s): s is AbortSignal => Boolean(s));
+  const response = await fetch(`https://api.are.na/v2${path}`, {
+    headers: { Authorization: `Bearer ${token}` },
+    signal: signals.length > 1 ? AbortSignal.any(signals) : signals[0],
+  });
+  if (!response.ok) {
+    throw new ArenaHttpError(response.status, await response.text());
+  }
+  return (await response.json()) as T;
+}
 
 // Define interfaces for Are.na API responses
 interface ArenaChannel {
@@ -291,67 +318,38 @@ export async function getArenaActivity(
 
     try {
       // First, get the user's profile to verify the username and token
-      const userResponse = await axios.get(
-        `https://api.are.na/v2/users/${username}`,
-        {
-          headers: {
-            Authorization: `Bearer ${arenaAccessToken}`,
-          },
-          timeout: 10000,
-          signal: controller.signal,
-        }
-      );
-      console.log(`Found Are.na user: ${userResponse.data.username}`);
+      const userResponse = await arenaGet(`/users/${username}`, arenaAccessToken, { timeoutMs: 10000, signal: controller.signal });
+      console.log(`Found Are.na user: ${userResponse.username}`);
     } catch (error) {
       clearTimeout(timeoutId);
       console.error("Error fetching Are.na user profile:", error);
-      if (axios.isAxiosError(error) && error.response) {
-        console.error(
-          "API response:",
-          error.response.status,
-          error.response.data
-        );
+      if (error instanceof ArenaHttpError) {
+        console.error("API response:", error.status, error.body);
       }
       return [];
     }
 
     // Get user's recent blocks directly with increased limit
     console.log(`Fetching recent blocks for ${username}...`);
-    const blocksResponse = await axios.get(
-      `https://api.are.na/v2/users/${username}/blocks?per=${limit}&sort=created_at&direction=desc`,
-      {
-        headers: {
-          Authorization: `Bearer ${arenaAccessToken}`,
-        },
-        timeout: 15000,
-        signal: controller.signal,
-      }
-    );
+    const blocksResponse = await arenaGet(`/users/${username}/blocks?per=${limit}&sort=created_at&direction=desc`, arenaAccessToken, { timeoutMs: 15000, signal: controller.signal });
 
     let allBlocks: any[] = [];
 
     if (
-      blocksResponse.data &&
-      blocksResponse.data.blocks &&
-      blocksResponse.data.blocks.length > 0
+      blocksResponse &&
+      blocksResponse.blocks &&
+      blocksResponse.blocks.length > 0
     ) {
-      allBlocks = [...blocksResponse.data.blocks];
+      allBlocks = [...blocksResponse.blocks];
       console.log(`Found ${allBlocks.length} blocks directly from user API`);
     }
 
     // Approach 2: Also get contents from user's channels to ensure we have a comprehensive set
     console.log(`Fetching channels for ${username}...`);
-    const channelsResponse = await axios.get(
-      `https://api.are.na/v2/users/${username}/channels?per=30`,
-      {
-        headers: {
-          Authorization: `Bearer ${arenaAccessToken}`,
-        },
-      }
-    );
+    const channelsResponse = await arenaGet(`/users/${username}/channels?per=30`, arenaAccessToken);
 
-    if (channelsResponse.data && channelsResponse.data.channels) {
-      const channels = channelsResponse.data.channels;
+    if (channelsResponse && channelsResponse.channels) {
+      const channels = channelsResponse.channels;
       console.log(`Found ${channels.length} channels for ${username}`);
 
       // Filter to only include open or shared channels
@@ -376,18 +374,11 @@ export async function getArenaActivity(
           console.log(
             `Fetching contents from channel: ${channel.title} (${channel.status})`
           );
-          const contentsResponse = await axios.get(
-            `https://api.are.na/v2/channels/${channel.slug}/contents?per=30`,
-            {
-              headers: {
-                Authorization: `Bearer ${arenaAccessToken}`,
-              },
-            }
-          );
+          const contentsResponse = await arenaGet(`/channels/${channel.slug}/contents?per=30`, arenaAccessToken);
 
-          if (contentsResponse.data && contentsResponse.data.contents) {
+          if (contentsResponse && contentsResponse.contents) {
             // Filter for blocks only (not channels)
-            const blocks = contentsResponse.data.contents.filter(
+            const blocks = contentsResponse.contents.filter(
               (content: any) => content.base_class === "Block"
             );
 
@@ -472,22 +463,15 @@ export async function getArenaActivity(
           if (!block.channel) {
             try {
               // Get the first channel this block is connected to
-              const connectionsResponse = await axios.get(
-                `https://api.are.na/v2/blocks/${block.id}/channels`,
-                {
-                  headers: {
-                    Authorization: `Bearer ${arenaAccessToken}`,
-                  },
-                }
-              );
+              const connectionsResponse = await arenaGet(`/blocks/${block.id}/channels`, arenaAccessToken);
 
               if (
-                connectionsResponse.data &&
-                connectionsResponse.data.channels &&
-                connectionsResponse.data.channels.length > 0
+                connectionsResponse &&
+                connectionsResponse.channels &&
+                connectionsResponse.channels.length > 0
               ) {
                 // Find the first public channel
-                const publicChannel = connectionsResponse.data.channels.find(
+                const publicChannel = connectionsResponse.channels.find(
                   (ch: any) => ch.status === "public" || ch.open === true
                 );
 
@@ -551,12 +535,8 @@ export async function getArenaActivity(
     return formattedActivity;
   } catch (error) {
     console.error("Error fetching Are.na activity:", error);
-    if (axios.isAxiosError(error) && error.response) {
-      console.error(
-        "API response:",
-        error.response.status,
-        error.response.data
-      );
+    if (error instanceof ArenaHttpError) {
+      console.error("API response:", error.status, error.body);
     }
     return [];
   }

@@ -1,4 +1,24 @@
-import axios from "axios";
+class GitHubHttpError extends Error {
+  constructor(
+    public status: number,
+    public body: string
+  ) {
+    super(`GitHub request failed with status ${status}`);
+  }
+}
+
+/** GET a GitHub API URL as JSON; throws GitHubHttpError on non-2xx. */
+async function githubGet(
+  url: string,
+  headers: Record<string, string>,
+  signal?: AbortSignal
+): Promise<unknown> {
+  const response = await fetch(url, { headers, signal });
+  if (!response.ok) {
+    throw new GitHubHttpError(response.status, await response.text());
+  }
+  return response.json();
+}
 
 export interface GitHubActivity {
   id: string;
@@ -152,23 +172,20 @@ export async function getGitHubActivity(
 
     try {
       // Fetch public events for the user
-      const response = await axios.get(
+      const data = await githubGet(
         `https://api.github.com/users/${username}/events/public?per_page=${limit}`,
-        {
-          headers,
-          timeout: 15000,
-          signal: controller.signal,
-        }
+        headers,
+        controller.signal
       );
 
       clearTimeout(timeoutId);
 
-      if (!response.data || !Array.isArray(response.data)) {
+      if (!data || !Array.isArray(data)) {
         console.log("No GitHub events found or invalid response");
         return [];
       }
 
-      const events = response.data;
+      const events = data;
       console.log(`Found ${events.length} GitHub events for ${username}`);
 
       // Format the events
@@ -189,15 +206,11 @@ export async function getGitHubActivity(
       }
 
       console.error("Error fetching GitHub activity:", error);
-      if (axios.isAxiosError(error) && error.response) {
-        if (error.response.status === 403) {
+      if (error instanceof GitHubHttpError) {
+        if (error.status === 403) {
           console.error("GitHub API rate limit exceeded");
         } else {
-          console.error(
-            "API response:",
-            error.response.status,
-            error.response.data
-          );
+          console.error("API response:", error.status, error.body);
         }
       }
       return [];
@@ -225,19 +238,15 @@ export async function getAllGitHubActivity(
     headers.Authorization = `token ${githubToken}`;
   }
   for (let page = 1; page <= maxPages; page++) {
-    const response = await axios.get(
+    const data = await githubGet(
       `https://api.github.com/users/${username}/events/public?per_page=${perPage}&page=${page}`,
-      { headers }
+      headers
     );
-    if (
-      !response.data ||
-      !Array.isArray(response.data) ||
-      response.data.length === 0
-    ) {
+    if (!data || !Array.isArray(data) || data.length === 0) {
       break;
     }
-    allEvents = allEvents.concat(response.data);
-    if (response.data.length < perPage) {
+    allEvents = allEvents.concat(data);
+    if (data.length < perPage) {
       break;
     }
   }
